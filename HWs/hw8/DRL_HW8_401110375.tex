@@ -1,0 +1,574 @@
+\documentclass[12pt]{article}
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=1.5cm, right=1.5cm]{geometry}
+\usepackage{amsmath, amsfonts, amssymb, mathtools}
+\usepackage{fancyhdr, setspace, parskip}
+\usepackage{graphicx, caption, subfig, array, multirow}
+\usepackage{hyperref, enumitem, cancel}
+\usepackage[T1]{fontenc}
+\usepackage{tgtermes}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tocloft}
+\usepackage{titlesec}
+\usepackage{lipsum}  
+
+\definecolor{DarkBlue}{RGB}{10, 0, 80}
+
+% Hyperlink setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=DarkBlue,
+    filecolor=BrickRed,      
+    urlcolor=RoyalBlue,
+}
+
+
+% Math theorems and etc.
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\newcommand{\pluseq}{\mathbin{\mbox{+=}}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{corollary}[theorem]{Corollary}
+
+
+% Header and footer customization
+\fancyhead{}
+\fancyhead[L]{
+{\fontfamily{lmss}{\color{DarkBlue}
+\textbf{\leftmark}
+}}
+}
+\fancyhead[R]{
+{\fontfamily{ppl}\selectfont {\color{DarkBlue}
+{Deep RL Course [Spring 2025]}
+}}
+}
+
+\fancyfoot{}
+\fancyfoot[C]{
+{\fontfamily{lmss}{\color{BrickRed}
+\textbf{\thepage}
+}}
+}
+
+\renewcommand{\sectionmark}[1]{ \markboth{\thesection\quad #1}{} }
+
+\renewcommand{\headrule}{{\color{BrickRed}\hrule width\headwidth height 0.5pt}}
+\renewcommand{\footrulewidth}{0pt}
+
+
+% Table of Contents customizations
+\renewcommand{\cftsecafterpnum}{\vskip6pt}
+\renewcommand{\cftsubsecafterpnum}{\vskip3pt}
+\renewcommand{\cftsubsubsecafterpnum}{\vskip3pt}
+\renewcommand{\cftsecfont}{\sffamily\large}
+\renewcommand{\cftsubsecfont}{\sffamily}
+\renewcommand{\cftsubsubsecfont}{\sffamily}
+% \renewcommand{\cftsecdotsep}{1}
+\renewcommand{\cftsubsecdotsep}{1}
+\renewcommand{\cftsubsubsecdotsep}{1}
+
+
+% Section title styles
+\titleformat*{\section}{\LARGE\bfseries\color{DarkBlue}}
+\titleformat*{\subsection}{\Large\bfseries\color{DarkBlue}}
+\titleformat*{\subsubsection}{\large\bfseries\color{DarkBlue}}
+
+\definecolor{light-gray}{gray}{0.95}
+\newcommand{\code}[1]{\colorbox{light-gray}{\texttt{#1}}}
+
+% Start of the document
+\pagestyle{fancy}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+\pagenumbering{gobble}
+\thispagestyle{plain}
+
+\begin{center}
+
+\vspace*{-1.5cm}
+% \begin{figure}[!h]
+%     \centering
+%     \includegraphics[width=0.7\linewidth]{figs/cover-std.png}
+% \end{figure}
+
+{
+\fontfamily{ppl}
+
+{\color{DarkBlue} {\fontsize{30}{50} \textbf{
+Deep Reinforcement Learning
+}}}
+
+{\color{DarkBlue} {\Large
+Professor Mohammad Hossein Rohban
+}}
+}
+
+
+\vspace{20pt}
+
+{
+\fontfamily{lmss}
+
+
+{\color{RedOrange}
+{\Large
+Homework 8:
+}\\
+}
+{\color{BrickRed}
+\rule{12cm}{0.5pt}
+
+{\Huge
+Policy-Based Theory
+}
+\rule{12cm}{0.5pt}
+}
+
+\vspace{10pt}
+
+{\color{RoyalPurple} { \small By:} 
+} \\
+\vspace{10pt}
+
+{\color{Blue} { \LARGE Mohammadamin Kiani } } \\
+\vspace{5pt}
+{\color{RoyalBlue} { \Large 401110375 } }
+
+
+\vspace*{\fill}
+\begin{center}
+% \begin{tabular}{ccc}
+%     \includegraphics[width=0.14\linewidth]{figs/sharif-logo.png} & \includegraphics[width=0.14\linewidth]{figs/riml-logo.png} & \includegraphics[width=0.14\linewidth]{figs/dlr-logo.png} \\
+% \end{tabular}
+\end{center}
+
+
+\vspace*{-.25cm}
+
+{\color{YellowOrange} {
+\rule{10cm}{0.5pt} \\
+\vspace{2pt}
+\large Spring 2025}
+}}
+\vspace*{-1cm}
+
+\end{center}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+\thispagestyle{plain}
+{\fontfamily{lmss}\selectfont {\color{BrickRed} \textbf{\tableofcontents} }}
+
+{\fontfamily{lmss}\selectfont {\color{DarkBlue}
+
+\subsection*{Grading}
+
+The grading will be based on the following criteria, with a total of 100 points:
+
+\[
+\begin{array}{|l|l|}
+\hline
+\textbf{Task} & \textbf{Points} \\
+\hline
+\text{Policy Gradient - Part (a)} & 20 \\
+\text{Policy Gradient - Part (b)} & 10 \\
+\hline
+\text{Trust Region Policy Optimization - Part (a)} & 10 \\
+\text{Trust Region Policy Optimization - Part (b)} & 5 \\
+\text{Trust Region Policy Optimization - Part (c)} & 10 \\
+\text{Trust Region Policy Optimization - Part (d)} & 20 \\
+\text{Trust Region Policy Optimization - Part (e)} & 20 \\
+\text{Trust Region Policy Optimization - Part (f)} & 5 \\
+\hline
+\text{Bonus: Writing your report in Latex} & 5 \\
+\hline
+\end{array}
+\]
+
+}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+\pagenumbering{arabic}
+
+\newpage
+
+{\fontfamily{lmss}\selectfont {\color{DarkBlue}
+
+\section{Policy Gradient Theorem}
+
+In this question, we will prove the policy gradient theorem and provide a set of sufficient conditions that allow us to use function approximations as a critic for the $Q$-value function so that the policy gradient using our function approximation remains exact.
+\subsection{Notations}
+
+Consider a normal finite MDP with bounded rewards. $P(s'|s, a)$ represents the transition model, which corresponds to the probability of transitioning from state $s$ to $s'$ due to action $a$.
+Also, the reward model is represented by $r: \mathcal{S}\times\mathcal{A}\xrightarrow{}[0, 1]$ where $r(s, a)$ is the immediate reward associated with taking action $a$ in state $s$.
+Parameter $\gamma \in [0, 1)$ corresponds to the discount factor, and $s_0$ indicates the starting state of our MDP.
+A parametrized policy $\pi_{\theta}$ induces a distribution over trajectories $\tau = (s_t, a_t, r_t)|_{t = 0}^\infty$ where $s_0$ is the starting state, and for all subsequent timesteps $t$, $a_t \sim \pi(.|s_t)$, $s_{t + 1}\sim P(.|s_t, a_t)$.
+The state value function and the state-action value ($Q$-value) functions are defined as follows by the Bellman operator:
+\begin{align*}
+    &V^{\pi_\theta}(s) = \mathbb{E}_{a\sim \pi_\theta(.|s)} [Q^{\pi_\theta}(s,a)]\\
+    &Q^{\pi_\theta}(s,a) = r(s, a) + \gamma\mathbb{E}_{s'\sim P(.|s, a)} [V^{\pi_\theta}(s')] 
+\end{align*}
+
+We also define the discounted state visitation distribution $d^{\pi}_{s_0}$ of a policy $\pi$ as:
+\begin{align}
+    d^{\pi}_{s_0}(s) = (1-\gamma)\sum_{t = 0}^{\infty}\gamma^t Pr^{\pi}(s_t = s|s_0),
+\end{align}
+where $Pr^{\pi}(s_t = s|s_0)$ is the state visitation probability that $s_t = s$, after we execute $\pi$ starting at state $s_0$.
+\subsection{Proving the Policy Gradient Theorem}
+
+The objective function of our RL problem is defined as $J(\theta) = V^{\pi_\theta}(s_0)$.
+The policy gradient method uses the gradient ascent algorithm to optimize $\theta$.
+This can be done by the direct differentiation of the objective function.
+a) Prove the following identity, which is known as the Policy Gradient Theorem:
+
+\begin{align}\label{policy_grad}
+    \nabla_\theta J(\theta) = \frac{1}{1-\gamma}\mathbb{E}_{s \sim d^{\pi_\theta}_{s_0}}\mathbb{E}_{a \sim \pi_\theta(.|s)} [\nabla_\theta \log \pi_\theta (a|s) Q^{\pi_\theta} (s, a)]
+\end{align}
+\textit{Proof:}
+Let $J(\theta) = V^{\pi_\theta}(s_0)$. We compute $\nabla_\theta V^{\pi_\theta}(s)$ as follows:
+\begin{align*}
+\nabla_\theta V^{\pi_\theta}(s) &= \nabla_\theta \sum_a \pi_\theta(a|s) Q^{\pi_\theta}(s,a) \\
+&= \sum_a \left[ \nabla_\theta \pi_\theta(a|s) Q^{\pi_\theta}(s,a) + \pi_\theta(a|s) \nabla_\theta Q^{\pi_\theta}(s,a) \right]
+\end{align*}
+The gradient of the Q-function is
+\[ \nabla_\theta Q^{\pi_\theta}(s,a) = \nabla_\theta \left( r(s,a) + \gamma \sum_{s'} P(s'|s,a) V^{\pi_\theta}(s') \right) = \gamma \sum_{s'} P(s'|s,a) \nabla_\theta V^{\pi_\theta}(s') \]
+Substituting this back into the expression for $\nabla_\theta V^{\pi_\theta}(s)$:
+\begin{align*}
+\nabla_\theta V^{\pi_\theta}(s) &= \sum_a \nabla_\theta \pi_\theta(a|s) Q^{\pi_\theta}(s,a) + \sum_a \pi_\theta(a|s) \gamma \sum_{s'} P(s'|s,a) \nabla_\theta V^{\pi_\theta}(s') \\
+&= \sum_a \nabla_\theta \pi_\theta(a|s) Q^{\pi_\theta}(s,a) + \gamma \sum_{s'} \left( \sum_a \pi_\theta(a|s) P(s'|s,a) \right) \nabla_\theta V^{\pi_\theta}(s') \\
+&= \sum_a \nabla_\theta \pi_\theta(a|s) Q^{\pi_\theta}(s,a) + \gamma \sum_{s'} P^{\pi_\theta}(s'|s) \nabla_\theta V^{\pi_\theta}(s')
+\end{align*}
+Unrolling this recurrence starting from $s_0$ yields:
+\[ \nabla_\theta V^{\pi_\theta}(s_0) = \sum_s \sum_{t=0}^\infty \gamma^t Pr^{\pi_\theta}(s_t=s|s_0) \sum_a \nabla_\theta \pi_\theta(a|s) Q^{\pi_\theta}(s,a) \]
+Using the identity $\nabla_\theta \pi_\theta(a|s) = \pi_\theta(a|s) \nabla_\theta \log \pi_\theta(a|s)$:
+\[ \nabla_\theta V^{\pi_\theta}(s_0) = \sum_s \left( \sum_{t=0}^\infty \gamma^t Pr^{\pi_\theta}(s_t=s|s_0) \right) \sum_a \pi_\theta(a|s) \nabla_\theta \log \pi_\theta(a|s) Q^{\pi_\theta}(s,a) \]
+Let $\mu^{\pi_\theta}(s) = \sum_{t=0}^\infty \gamma^t Pr^{\pi_\theta}(s_t=s|s_0)$. From Eq. (1), $d^{\pi_\theta}_{s_0}(s) = (1-\gamma)\mu^{\pi_\theta}(s)$, which implies $\mu^{\pi_\theta}(s) = \frac{d^{\pi_\theta}_{s_0}(s)}{1-\gamma}$.
+Substituting this into the expression for $\nabla_\theta J(\theta)$:
+\begin{align*}
+\nabla_\theta J(\theta) &= \sum_s \frac{d^{\pi_\theta}_{s_0}(s)}{1-\gamma} \mathbb{E}_{a \sim \pi_\theta(.|s)} [\nabla_\theta \log \pi_\theta(a|s) Q^{\pi_\theta}(s,a)] \\
+&= \frac{1}{1-\gamma} \mathbb{E}_{s \sim d^{\pi_\theta}_{s_0}} \mathbb{E}_{a \sim \pi_\theta(.|s)} [\nabla_\theta \log \pi_\theta(a|s) Q^{\pi_\theta}(s,a)] \quad \blacksquare
+\end{align*}
+
+\subsection{Compatible Function Approximation Theorem}
+
+Now, consider the case in which $Q^{\pi_\theta}$ is approximated by a learned function approximator.
+If the approximation is sufficiently good, we might hope to use it in place of $Q^{\pi_\theta}$ in equation \ref{policy_grad}.
+If we use the function approximator $Q_{\phi}(s, a)$, the convergence of our method is not necessarily maintained due to the fact that our gradient will not be exact anymore.
+The following theorem provides sufficient conditions for our function approximator so that our gradient using the approximator remains exact.
+\begin{theorem}\label{thm:compatible_approximator}
+    (Compatible Function Approximation). If the following two conditions are satisfied for any function approximator with parameter $\phi$:
+    \begin{enumerate}
+        \item Critic gradient is compatible with the Actor score function, i.e., 
+        \begin{align*}
+            \nabla_{\phi} Q_\phi(s, a) = \nabla_\theta \log \pi_\theta (a|s)
+        \end{align*}
+        \item Critic parameters $\phi$ minimize the following mean-squared error\footnote{Assume that the mean-squared error has only one critical point which corresponds to its minimum.}: 
+        \begin{align*}
+            \epsilon = \mathbb{E}_{s \sim d^{\pi_\theta}_{s_0}}\mathbb{E}_{a \sim \pi_\theta(.|s)} [(Q^{\pi_\theta} (s, a) - Q_\phi(s, a))^2]
+        \end{align*}
+    \end{enumerate}
+    Then, the policy gradient using critic $Q_\phi(s, a)$ is exact, i.e., 
+    \begin{align*}
+            \nabla_\theta J(\theta) = \frac{1}{1-\gamma}\mathbb{E}_{s \sim d^{\pi_\theta}_{s_0}}\mathbb{E}_{a \sim \pi_\theta(.|s)} [\nabla_\theta \log \pi_\theta (a|s) Q_\phi (s, a)]
+    \end{align*}
+\end{theorem}
+
+b) Prove theorem \ref{thm:compatible_approximator}.
+\textit{Proof:}
+Condition 2 states that $\phi$ minimizes $\epsilon$. Therefore, the gradient of $\epsilon$ with respect to $\phi$ is zero: $\nabla_\phi \epsilon = 0$.
+\begin{align*}
+\nabla_\phi \epsilon &= \nabla_\phi \mathbb{E}_{s \sim d^{\pi_\theta}_{s_0}}\mathbb{E}_{a \sim \pi_\theta(.|s)} [(Q^{\pi_\theta} (s, a) - Q_\phi(s, a))^2] \\
+&= \mathbb{E}_{s \sim d^{\pi_\theta}_{s_0}}\mathbb{E}_{a \sim \pi_\theta(.|s)} [2 (Q^{\pi_\theta} (s, a) - Q_\phi(s, a)) (-\nabla_\phi Q_\phi(s,a))] = 0
+\end{align*}
+This implies:
+\[ \mathbb{E}_{s \sim d^{\pi_\theta}_{s_0}}\mathbb{E}_{a \sim \pi_\theta(.|s)} [(Q^{\pi_\theta} (s, a) - Q_\phi(s, a)) \nabla_\phi Q_\phi(s,a)] = 0 \]
+Now, substitute Condition 1, $\nabla_{\phi} Q_\phi(s, a) = \nabla_\theta \log \pi_\theta (a|s)$:
+\[ \mathbb{E}_{s \sim d^{\pi_\theta}_{s_0}}\mathbb{E}_{a \sim \pi_\theta(.|s)} [(Q^{\pi_\theta} (s, a) - Q_\phi(s, a)) \nabla_\theta \log \pi_\theta (a|s)] = 0 \]
+Rearranging the terms, we get:
+\[ \mathbb{E}_{s \sim d^{\pi_\theta}_{s_0}}\mathbb{E}_{a \sim \pi_\theta(.|s)} [Q^{\pi_\theta} (s, a) \nabla_\theta \log \pi_\theta (a|s)] = \mathbb{E}_{s \sim d^{\pi_\theta}_{s_0}}\mathbb{E}_{a \sim \pi_\theta(.|s)} [Q_\phi(s, a) \nabla_\theta \log \pi_\theta (a|s)] \]
+From the Policy Gradient Theorem (Eq. \ref{policy_grad}):
+\[ \nabla_\theta J(\theta) = \frac{1}{1-\gamma}\mathbb{E}_{s \sim d^{\pi_\theta}_{s_0}}\mathbb{E}_{a \sim \pi_\theta(.|s)} [\nabla_\theta \log \pi_\theta (a|s) Q^{\pi_\theta} (s, a)] \]
+Substituting the equality derived above, we obtain the desired result:
+\[ \nabla_\theta J(\theta) = \frac{1}{1-\gamma}\mathbb{E}_{s \sim d^{\pi_\theta}_{s_0}}\mathbb{E}_{a \sim \pi_\theta(.|s)} [\nabla_\theta \log \pi_\theta (a|s) Q_\phi (s, a)] \quad \blacksquare \]
+
+}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+
+{\fontfamily{lmss}\selectfont {\color{DarkBlue}
+
+\section{Trust Region Policy Optimization}
+
+In this question, we will dive deep into the mathematical theories behind the TRPO algorithm.
+As a roadmap, we first prove that minimizing a certain surrogate objective function guarantees policy improvement with non-trivial step sizes.
+Then, we make a series of approximations to the theoretically justified algorithm, yielding a practical algorithm, which has been called trust region policy optimization (TRPO).
+\subsection{Notations and Preliminaries}
+
+Let $\pi$ denote a stochastic policy and let $\eta(\pi)$ denote its expected discounted reward:
+
+\begin{align*}
+    \eta(\pi) = \mathbb{E}_{s_0, a_0, \ldots} [\sum_{t = 0}^{\infty} \gamma^t r(s_t)]
+\end{align*}
+
+where
+
+\begin{align*}
+    s_0 \sim \rho_0(s_0), a_t \sim \pi(a_t | s_t), s_{t + 1} \sim P(s_{t + 1} | s_t, a_t).
+\end{align*}
+
+Also, we will use the following standard definitions of the state-action value function $Q_\pi$, the value function $V_\pi$, and the advantage function $A_\pi$:
+
+\begin{align*}
+    &Q_\pi(s_t, a_t) = \mathbb{E}_{s_{t+1}, a_{t+1}, \ldots} [\sum_{l = 0}^{\infty} \gamma^l r(s_{t + l})] \\
+    &V_\pi(s_t) = \mathbb{E}_{a_t, s_{t+1}, \ldots} [\sum_{l = 0}^{\infty} \gamma^l r(s_{t + l})] \\
+    &A_\pi(s, a) = Q_\pi(s, a) - V_\pi(s)
+\end{align*}
+
+
+a) Prove the following identity:
+
+\begin{align}\label{eq_3}
+    \eta(\pi')=\eta(\pi)+\mathbb{E}_{s_{0}, a_{0}, \ldots \sim \pi'} [\sum_{t = 0}^{\infty} \gamma^t A_\pi(s_t, a_t)]
+\end{align}
+\textit{Proof:}
+Let trajectories $\tau' = (s_0, a_0, s_1, a_1, \ldots)$ be sampled according to $\pi'$.
+By definition, $A_\pi(s_t, a_t) = Q_\pi(s_t, a_t) - V_\pi(s_t)$. We also know that $Q_\pi(s_t, a_t) = r(s_t,a_t) + \gamma \mathbb{E}_{s_{t+1} \sim P(\cdot|s_t,a_t)} [V_\pi(s_{t+1})]$. It is assumed $r(s_t)$ in $\eta(\pi)$ is $r(s_t, a_t)$ from the trajectory. The $s_{t+1}$ in the definition of $Q_\pi$ is the next state if action $a_t$ is taken in $s_t$, which is consistent with $s_{t+1}$ in the trajectory $\tau'$.
+Thus, $A_\pi(s_t, a_t) = r(s_t,a_t) + \gamma V_\pi(s_{t+1}) - V_\pi(s_t)$.
+Consider the expectation term on the RHS of the identity:
+\begin{align*}
+\mathbb{E}_{\tau' \sim \pi'} \left[\sum_{t = 0}^{\infty} \gamma^t A_\pi(s_t, a_t)\right] &= \mathbb{E}_{\tau' \sim \pi'} \left[\sum_{t = 0}^{\infty} \gamma^t (r(s_t,a_t) + \gamma V_\pi(s_{t+1}) - V_\pi(s_t))\right] \\
+&= \mathbb{E}_{\tau' \sim \pi'} \left[\sum_{t = 0}^{\infty} \gamma^t r(s_t,a_t)\right] + \mathbb{E}_{\tau' \sim \pi'} \left[\sum_{t = 0}^{\infty} (\gamma^{t+1} V_\pi(s_{t+1}) - \gamma^t V_\pi(s_t))\right]
+\end{align*}
+The first term is $\eta(\pi')$ by definition. The second term is a telescoping sum:
+\[ \mathbb{E}_{\tau' \sim \pi'} \left[ \sum_{k=1}^\infty \gamma^k V_\pi(s_k) - \sum_{t=0}^\infty \gamma^t V_\pi(s_t) \right] = \mathbb{E}_{\tau' \sim \pi'} [-V_\pi(s_0)] \]
+Since $s_0 \sim \rho_0(s_0)$, we have $\mathbb{E}_{\tau' \sim \pi'} [-V_\pi(s_0)] = -\mathbb{E}_{s_0 \sim \rho_0(s_0)} [V_\pi(s_0)] = -\eta(\pi)$.
+Therefore,
+\[ \mathbb{E}_{\tau' \sim \pi'} \left[\sum_{t = 0}^{\infty} \gamma^t A_\pi(s_t, a_t)\right] = \eta(\pi') - \eta(\pi) \]
+Rearranging this equation gives the desired identity. $\blacksquare$
+
+Equation \ref{eq_3} basically shows that the difference between the expected total rewards of any two policies $\pi'$ 
+and $\pi$ depends on the advantage function of policy $\pi$ if the trajectory is sampled by running $\pi'$.
+We will use this equation to derive an optimization scheme further to maximize the expected total reward using the advantage function of policy $\pi$ to obtain policy $\pi'$.
+Let $\rho_\pi$ be the unnormalized discounted visitation frequencies:
+
+\begin{align*}
+    \rho_\pi(s) = P(s_0 = s)+\gamma P(s_1 = s) + \gamma^2 P(s_2 = s) + \ldots
+\end{align*}
+
+b) Prove the following identity:
+
+\begin{align}\label{true_objective}
+    \eta(\pi') = \eta(\pi) + \sum_{s}\rho_{\textcolor{red}{\pi'}}(s)\sum_{a}\pi'(a|s)A_{\pi}(s, a)
+\end{align}
+\textit{Proof:}
+From part (a), we have $\eta(\pi') - \eta(\pi) = \mathbb{E}_{\tau' \sim \pi'} [\sum_{t = 0}^{\infty} \gamma^t A_\pi(s_t, a_t)]$.
+The expectation is over trajectories $(s_0, a_0, s_1, a_1, \ldots)$ where $s_0 \sim \rho_0(s_0)$, $a_t \sim \pi'(a_t|s_t)$, and $s_{t+1} \sim P(s_{t+1}|s_t,a_t)$.
+\begin{align*}
+\mathbb{E}_{\tau' \sim \pi'} \left[\sum_{t = 0}^{\infty} \gamma^t A_\pi(s_t, a_t)\right] &= \sum_{t=0}^{\infty} \gamma^t \mathbb{E}_{s_t \sim \pi', a_t \sim \pi'(\cdot|s_t)} [A_\pi(s_t, a_t)] \\
+&= \sum_{t=0}^{\infty} \gamma^t \sum_s Pr(S_t=s|\pi',\rho_0) \mathbb{E}_{a \sim \pi'(\cdot|s)} [A_\pi(s,a)] \\
+&= \sum_{t=0}^{\infty} \gamma^t \sum_s Pr(S_t=s|\pi',\rho_0) \sum_a \pi'(a|s) A_\pi(s,a) \\
+&= \sum_s \left( \sum_{t=0}^{\infty} \gamma^t Pr(S_t=s|\pi',\rho_0) \right) \sum_a \pi'(a|s) A_\pi(s,a)
+\end{align*}
+The term $\sum_{t=0}^{\infty} \gamma^t Pr(S_t=s|\pi',\rho_0)$ is the definition of $\rho_{\pi'}(s)$, assuming $P(s_t=s)$ in the definition of $\rho_{\pi'}$ on page 7 implies averaging over $s_0 \sim \rho_0$.
+Thus, $\eta(\pi') - \eta(\pi) = \sum_{s}\rho_{\pi'}(s)\sum_{a}\pi'(a|s)A_{\pi}(s, a)$. The identity follows. $\blacksquare$
+
+Equation \ref{true_objective} can be used as an optimization objective in reinforcement learning.
+Note that this equation has been considered difficult to optimize directly due to the complex dependency of $\rho_{\pi'}(s)$ on $\pi'$.
+Instead, the following local approximation of $\eta$ has been introduced for optimization:
+
+\begin{align}\label{approx_objective}
+    L_{\pi}(\pi') = \eta(\pi) + \sum_{s}\rho_{\textcolor{red}{\pi}}(s)\sum_{a}\pi'(a|s)A_{\pi}(s, a)
+\end{align}
+
+Note that $L_{\pi}$ uses the visitation frequency $\rho_{\pi}$ rather than $\rho_{\pi'}$, ignoring changes in state visitation density due to changes in the policy.
+In the next section, we will derive an algorithm to guarantee a monotonic improvement in our policy using equation \ref{approx_objective} as our objective function, showing that equation \ref{approx_objective} is good enough in our case.
+\subsection{Monotonic Improvement Guarantee for General Stochastic Policies}
+
+In this section, we build the theoretical foundations to consider the policy optimization problem, assuming that the policy can be evaluated at all states.
+The ultimate goal of this section is to prove the following theorem:
+
+\begin{theorem}\label{thm:policy-bound}
+    Let $\pi, \pi'$ be two stochastic policies.
+Then, the following bound holds:
+    \begin{align*}
+    &\eta(\pi') \ge L_{\pi}(\pi') - \frac{4\epsilon\gamma}{(1-\gamma)^2}D_{KL}^{\max}(\pi, \pi') \\
+    &\text{where } \epsilon = \max_{s, a} |A_{\pi}(s, a)|
+\end{align*}
+\end{theorem}
+
+During this section, we use the following definitions and inequality for the total variation and KL divergence:
+
+\begin{align*}
+    &D_{TV}(p||q) = \frac{1}{2}\sum_{i}|p_i - q_i| \\
+    &D_{TV}^{\max}(\pi, \pi') = \max_{s} D_{TV}(\pi(.|s)||\pi'(.|s))\\
+    &D_{KL}^{\max}(\pi, \pi') = \max_{s} D_{KL}(\pi(.|s)||\pi'(.|s))\\
+    &D_{TV}(p||q)^2 \le D_{KL}(p||q)
+\end{align*}
+
+We will prove theorem \ref{thm:policy-bound} step by step, and you are required to complete the proof as indicated below.
+To begin the proof, we denote trajectories by $\tau$ and define $\bar{A}(s)$ as follows:
+\[ \bar{A}(s) = \mathbb{E}_{a \sim \pi'(.|s)}[A_{\pi}(s, a)] \]
+Since $A_\pi(s,a)$ is an advantage function, $\mathbb{E}_{a \sim \pi(.|s)}[A_{\pi}(s, a)] = \mathbb{E}_{a \sim \pi(.|s)}[Q_{\pi}(s, a) - V_{\pi}(s)] = V_\pi(s) - V_\pi(s) = 0$. Thus, $\bar{A}(s)$ can also be written as $\bar{A}(s) = \mathbb{E}_{a \sim \pi'(.|s)}[A_{\pi}(s, a)] - \mathbb{E}_{a \sim \pi(.|s)}[A_{\pi}(s, a)]$.
+
+Then we can rewrite equations \ref{true_objective} and \ref{approx_objective} as follows:
+
+\begin{align}
+    \eta(\pi') &= \eta(\pi) + \mathbb{E}_{\tau \sim \pi'}[\sum_{t = 0}^{\infty}\gamma^t \bar{A}(s_t)] \label{eq_rewritten_eta} \\
+    L_{\pi}(\pi') &= \eta(\pi) + \mathbb{E}_{\tau \sim \pi}[\sum_{t = 0}^{\infty}\gamma^t \bar{A}(s_t)] \label{eq_rewritten_L}
+\end{align}
+
+The only difference in these two equations is whether the states are sampled using $\pi$ or $\pi'$.
+To bound the difference between $\eta(\pi')$ and $L_{\pi}(\pi')$, we first need to introduce a measure of how much $\pi$ and $\pi'$ agree.
+Specifically, we'll couple the policies so that they define a joint distribution over pairs of actions.
+We use the following definition of $\alpha$-coupled policy pairs:
+
+\begin{definition}
+    $(\pi, \pi')$ is an $\alpha$-coupled policy pair if it defines a joint distribution $(a, a')|s$ such that $P(a \neq a'|s) \le \alpha$ for all $s$.
+$\pi$ and $\pi'$ will denote the marginal distributions of $a$ and $a'$, respectively.
+\end{definition}
+
+c) Prove the following lemma:
+
+\begin{lemma}
+    Given that $\pi, \pi'$ are $\alpha$-coupled policies, for all $s$,
+    \begin{align*}
+        |\bar{A}(s)| \le 2\alpha \max_{s, a}|A_{\pi}(s,a)|
+    \end{align*}
+\end{lemma}
+\textit{Proof:}
+Let $\epsilon_A = \max_{s',a'}|A_{\pi}(s',a')|$. As noted with the definition of $\bar{A}(s)$, we can write $\bar{A}(s) = \mathbb{E}_{a'\sim\pi'(.|s)}[A_{\pi}(s,a')] - \mathbb{E}_{a\sim\pi(.|s)}[A_{\pi}(s,a)]$.
+Let $P_{coup}(x,y|s)$ be the joint distribution of the $\alpha$-coupled pair $(a,a')$ such that $a \sim \pi(\cdot|s)$ and $a' \sim \pi'(\cdot|s)$ are the marginals.
+\begin{align*}
+|\bar{A}(s)| &= \left| \sum_{x,y} P_{coup}(x,y|s) A_\pi(s,y) - \sum_{x,y} P_{coup}(x,y|s) A_\pi(s,x) \right| \\
+&= \left| \sum_{x,y} P_{coup}(x,y|s) (A_\pi(s,y) - A_\pi(s,x)) \right|
+\end{align*}
+The term $A_\pi(s,y) - A_\pi(s,x)$ is zero if $x=y$. So we only need to sum over $x \ne y$:
+\begin{align*}
+|\bar{A}(s)| &= \left| \sum_{x \ne y} P_{coup}(x,y|s) (A_\pi(s,y) - A_i(s,x)) \right| \\
+&\le \sum_{x \ne y} P_{coup}(x,y|s) |A_\pi(s,y) - A_\pi(s,x)| \\
+&\le \sum_{x \ne y} P_{coup}(x,y|s) (|A_\pi(s,y)| + |A_\pi(s,x)|) \\
+&\le \sum_{x \ne y} P_{coup}(x,y|s) (2\epsilon_A) \\
+&= P(a \ne a'|s) \cdot 2\epsilon_A \le 2\alpha \epsilon_A \quad \blacksquare
+\end{align*}
+
+d) Prove the following lemma:
+
+\begin{lemma}
+    Let $(\pi, \pi')$ be an $\alpha$-coupled policy pair. Then:
+    \begin{align*}
+        |\mathbb{E}_{s_t \sim \pi'}[\bar{A}(s_t)] - \mathbb{E}_{s_t \sim \pi}[\bar{A}(s_t)]| \le 4\alpha(1-(1-\alpha)^t)\max_{s, a}|A_\pi(s, a)|
+    \end{align*}
+\end{lemma}
+\textit{Proof:}
+Let $\epsilon_A = \max_{s,a}|A_{\pi}(s,a)|$. Let $s_t'$ be the state at time $t$ following policy $\pi'$ and $s_t$ be the state at time $t$ following policy $\pi$. Assume both trajectories start from the same initial state $s_0 \sim \rho_0(s_0)$, and actions are chosen according to the $\alpha$-coupling.
+The expression to bound is $|\mathbb{E}_{s_0 \sim \rho_0} [ \mathbb{E}_{\text{coupled}}[\bar{A}(s_t')] - \mathbb{E}_{\text{coupled}}[\bar{A}(s_t)] ] | = |\mathbb{E}_{s_0 \sim \rho_0, \text{coupled trajectories}} [\bar{A}(s_t') - \bar{A}(s_t)]|$.
+The term $\bar{A}(s_t') - \bar{A}(s_t)$ is non-zero only if $s_t' \ne s_t$.
+The probability that the trajectories $(s_0, \dots, s_t')$ and $(s_0, \dots, s_t)$ have $s_k' \ne s_k$ for some $k \le t$ (meaning at least one pair of coupled actions $(a_j, a_j')$ for $j < t$ was different) is $P(s_t' \ne s_t | s_0) \le 1-(1-\alpha)^t$.
+Then,
+\begin{align*}
+|\mathbb{E}_{\text{coupled trajectories}} [\bar{A}(s_t') - \bar{A}(s_t)]| &\le P(s_t' \ne s_t | s_0) \cdot \max_{x,y \text{ reachable at } t} |\bar{A}(x) - \bar{A}(y)| \\
+&\le P(s_t' \ne s_t | s_0) \cdot (\max_x|\bar{A}(x)| + \max_y|\bar{A}(y)|)
+\end{align*}
+Using Lemma 2.3, $|\bar{A}(s)| \le 2\alpha\epsilon_A$. So,
+\[ |\mathbb{E}_{\text{coupled trajectories}} [\bar{A}(s_t') - \bar{A}(s_t)]| \le (1-(1-\alpha)^t) \cdot (2\alpha\epsilon_A + 2\alpha\epsilon_A) = 4\alpha(1-(1-\alpha)^t)\epsilon_A \]
+This bound holds when averaged over $s_0 \sim \rho_0(s_0)$ as well. $\blacksquare$
+
+e) Prove the following lemma:
+
+\begin{lemma}
+    Let $(\pi, \pi')$ be an $\alpha$-coupled policy pair. Then:
+    \begin{align*}
+        |\eta(\pi')-L_{\pi}(\pi')| \le \frac{4\alpha^2\gamma\epsilon}{(1-\gamma)^2}
+    \end{align*}
+\end{lemma}
+\textit{Proof:}
+Let $\epsilon = \max_{s,a}|A_\pi(s,a)|$. From equations (\ref{eq_rewritten_eta}) and (\ref{eq_rewritten_L}):
+\begin{align*}
+\eta(\pi') - L_{\pi}(\pi') &= \left(\eta(\pi) + \mathbb{E}_{\tau \sim \pi'}[\sum_{t=0}^{\infty}\gamma^t \bar{A}(s_t)]\right) - \left(\eta(\pi) + \mathbb{E}_{\tau \sim \pi}[\sum_{t=0}^{\infty}\gamma^t \bar{A}(s_t)]\right) \\
+&= \sum_{t=0}^{\infty} \gamma^t \left( \mathbb{E}_{s_t \sim \pi'}[\bar{A}(s_t)] - \mathbb{E}_{s_t \sim \pi}[\bar{A}(s_t)] \right)
+\end{align*}
+Taking the absolute value:
+\[ |\eta(\pi') - L_{\pi}(\pi')| \le \sum_{t=0}^{\infty} \gamma^t \left| \mathbb{E}_{s_t \sim \pi'}[\bar{A}(s_t)] - \mathbb{E}_{s_t \sim \pi}[\bar{A}(s_t)] \right| \]
+Using Lemma 2.4:
+\begin{align*}
+|\eta(\pi') - L_{\pi}(\pi')| &\le \sum_{t=0}^{\infty} \gamma^t [4\alpha(1-(1-\alpha)^t)\epsilon] \\
+&= 4\alpha\epsilon \sum_{t=0}^{\infty} (\gamma^t - (\gamma(1-\alpha))^t) \\
+&= 4\alpha\epsilon \left[ \sum_{t=0}^{\infty} \gamma^t - \sum_{t=0}^{\infty} (\gamma(1-\alpha))^t \right] \\
+&= 4\alpha\epsilon \left[ \frac{1}{1-\gamma} - \frac{1}{1-\gamma(1-\alpha)} \right] \\
+&= 4\alpha\epsilon \left[ \frac{1-\gamma(1-\alpha) - (1-\gamma)}{(1-\gamma)(1-\gamma(1-\alpha))} \right] \\
+&= 4\alpha\epsilon \left[ \frac{1-\gamma+\gamma\alpha - 1+\gamma}{(1-\gamma)(1-\gamma(1-\alpha))} \right] \\
+&= \frac{4\alpha^2\gamma\epsilon}{(1-\gamma)(1-\gamma+\gamma\alpha)}
+\end{align*}
+Since $\gamma \in [0,1)$ and $\alpha \ge 0$, we have $1-\gamma+\gamma\alpha \ge 1-\gamma$.
+Therefore, $(1-\gamma)(1-\gamma+\gamma\alpha) \ge (1-\gamma)^2$.
+This implies $\frac{1}{(1-\gamma)(1-\gamma+\gamma\alpha)} \le \frac{1}{(1-\gamma)^2}$.
+Thus,
+\[ |\eta(\pi') - L_{\pi}(\pi')| \le \frac{4\alpha^2\gamma\epsilon}{(1-\gamma)^2} \quad \blacksquare \]
+
+f) Prove theorem \ref{thm:policy-bound}. Hint: Use the fact that if we have two policies $\pi$ and $\pi'$ such that $D_{TV}^{\max} (\pi, \pi') \le \alpha$, then we can define an $\alpha$-couples policy pair $(\pi, \pi')$ with appropriate marginals.\footnote{There is no need to prove this hint!}
+\textit{Proof:}
+From Lemma 2.5, we have $|\eta(\pi')-L_{\pi}(\pi')| \le \frac{4\alpha^2\gamma\epsilon}{(1-\gamma)^2}$.
+This implies $\eta(\pi') \ge L_{\pi}(\pi') - \frac{4\alpha^2\gamma\epsilon}{(1-\gamma)^2}$.
+The hint states that for policies $\pi$ and $\pi'$, if $D_{TV}^{\max}(\pi,\pi') \le \alpha_{TV}$, we can define an $\alpha_{TV}$-coupled policy pair $(\pi, \pi')$. Thus we can set the $\alpha$ in Lemma 2.5 to be $\alpha_{TV} = D_{TV}^{\max}(\pi, \pi')$.
+So,
+\[ \eta(\pi') \ge L_{\pi}(\pi') - \frac{4 (D_{TV}^{\max}(\pi,\pi'))^2 \gamma\epsilon}{(1-\gamma)^2} \]
+We are given the inequality $D_{TV}(p||q)^2 \le D_{KL}(p||q)$.
+Therefore, $(D_{TV}^{\max}(\pi,\pi'))^2 = (\max_s D_{TV}(\pi(.|s)||\pi'(.|s)))^2$.
+Since $f(x)=x^2$ is an increasing function for non-negative $x$, and $D_{TV}(\cdot||\cdot) \ge 0$:
+\[ (\max_s D_{TV}(\pi(.|s)||\pi'(.|s)))^2 = \max_s (D_{TV}(\pi(.|s)||\pi'(.|s))^2) \]
+Using $D_{TV}(\pi(.|s)||\pi'(.|s))^2 \le D_{KL}(\pi(.|s)||\pi'(.|s))$ for each state $s$:
+\[ \max_s (D_{TV}(\pi(.|s)||\pi'(.|s))^2) \le \max_s D_{KL}(\pi(.|s)||\pi'(.|s)) = D_{KL}^{\max}(\pi, \pi') \]
+So, $(D_{TV}^{\max}(\pi,\pi'))^2 \le D_{KL}^{\max}(\pi, \pi')$.
+Substituting this into the inequality for $\eta(\pi')$:
+\[ \eta(\pi') \ge L_{\pi}(\pi') - \frac{4 D_{KL}^{\max}(\pi, \pi') \gamma\epsilon}{(1-\gamma)^2} \quad \blacksquare \]
+
+Note that the inequality in theorem \ref{thm:policy-bound} becomes an equality in $\pi' = \pi$.
+Thus, the following optimization problem guarantees a non-decreasing expected return $\eta$:
+\begin{align*}
+    &\pi_{i + 1} = \argmax_{\pi} L_{\pi_i}(\pi) - CD_{KL}^{\max}(\pi_i, \pi)\\
+    &\text{where } C = \frac{4\epsilon\gamma}{(1-\gamma)^2}\\
+    &\text{and } L_{\pi_i}(\pi) = \eta(\pi_i) + \sum_{s}\rho_{\pi_i}(s)\sum_{a}\pi(a|s)A_{\pi_i}(s, a)
+\end{align*}
+
+In practice, if we use the penalty coefficient $C$ as recommended by the theory above, the step sizes would be very small.
+One way to take larger steps in a robust way is to use a constraint on the KL divergence between the two policies as a trust region:
+\begin{align*}
+    &\pi_{i + 1} = \argmax_{\pi} L_{\pi_i}(\pi)\\
+    &\text{subject to } D_{KL}^{\max}(\pi_i, \pi) \le \delta
+\end{align*}
+
+This problem imposes a constraint that the KL divergence is bounded at every point in the state space.
+While it is motivated by the theory, this problem is impractical to solve due to the large number of constraints.
+Instead, we can use a heuristic approximation by considering the average KL divergence.
+The following optimization problem has been proposed as the TRPO algorithm:
+\begin{align*}
+    &\pi_{i + 1} = \argmax_{\pi} L_{\pi_i}(\pi)\\
+    &\text{subject to } \mathbb{E}_{s \sim \rho}[D_{KL}(\pi_i (.|s) || \pi(.|s))] \le \delta
+\end{align*}
+
+
+
+
+
+}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\end{document}

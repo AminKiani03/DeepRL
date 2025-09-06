@@ -1,0 +1,427 @@
+\documentclass[12pt]{article}
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=1.5cm, right=1.5cm]{geometry}
+\usepackage{amsmath, amsfonts, amssymb, mathtools}
+\usepackage{fancyhdr, setspace, parskip}
+\usepackage{graphicx, caption, subfig, array, multirow}
+\usepackage{hyperref, enumitem, cancel}
+\usepackage[T1]{fontenc}
+\usepackage{tgtermes}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tocloft}
+\usepackage{titlesec}
+\usepackage{lipsum}  
+
+\definecolor{DarkBlue}{RGB}{10, 0, 80}
+
+% Hyperlink setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=DarkBlue,
+    filecolor=BrickRed,      
+    urlcolor=RoyalBlue,
+}
+
+
+% Header and footer customization
+\fancyhead{}
+\fancyhead[L]{
+{\fontfamily{lmss}{\color{DarkBlue}
+\textbf{\leftmark}
+}}
+}
+\fancyhead[R]{
+{\fontfamily{ppl}\selectfont {\color{DarkBlue}
+{Deep RL Course [Spring 2025]}
+}}
+}
+
+\fancyfoot{}
+\fancyfoot[C]{
+{\fontfamily{lmss}{\color{BrickRed}
+\textbf{\thepage}
+}}
+}
+
+\renewcommand{\sectionmark}[1]{ \markboth{\thesection\quad #1}{} }
+
+\renewcommand{\headrule}{{\color{BrickRed}\hrule width\headwidth height 0.5pt}}
+\renewcommand{\footrulewidth}{0pt}
+
+
+% Table of Contents customizations
+\renewcommand{\cftsecafterpnum}{\vskip6pt}
+\renewcommand{\cftsubsecafterpnum}{\vskip3pt}
+\renewcommand{\cftsubsubsecafterpnum}{\vskip3pt}
+\renewcommand{\cftsecfont}{\sffamily\large}
+\renewcommand{\cftsubsecfont}{\sffamily}
+\renewcommand{\cftsubsubsecfont}{\sffamily}
+% \renewcommand{\cftsecdotsep}{1}
+\renewcommand{\cftsubsecdotsep}{1}
+\renewcommand{\cftsubsubsecdotsep}{1}
+
+
+% Section title styles
+\titleformat*{\section}{\LARGE\bfseries\color{DarkBlue}}
+\titleformat*{\subsection}{\Large\bfseries\color{DarkBlue}}
+\titleformat*{\subsubsection}{\large\bfseries\color{DarkBlue}}
+
+\definecolor{light-gray}{gray}{0.95}
+\newcommand{\code}[1]{\colorbox{light-gray}{\texttt{#1}}}
+
+% Start of the document
+\pagestyle{fancy}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+\pagenumbering{gobble}
+\thispagestyle{plain}
+
+\begin{center}
+
+\vspace*{-1.5cm}
+% \begin{figure}[!h]
+%     \centering
+%     \includegraphics[width=0.7\linewidth]{figs/cover-std.png} 
+% \end{figure}
+
+{
+\fontfamily{ppl}
+
+{\color{DarkBlue} {\fontsize{30}{50} \textbf{
+Deep Reinforcement Learning
+}}}
+
+{\color{DarkBlue} {\Large
+Professor Mohammad Hossein Rohban
+}}
+}
+
+
+\vspace{20pt}
+
+{
+\fontfamily{lmss}
+
+
+{\color{RedOrange}
+{\Large
+Homework 7:
+}\\
+}
+{\color{BrickRed}
+\rule{12cm}{0.5pt}
+
+{\Huge
+Value-Based Theory
+}
+\rule{12cm}{0.5pt}
+}
+
+\vspace{10pt}
+
+{\color{RoyalPurple} { \small By:} } \\
+\vspace{10pt}
+
+{\color{Blue} { \LARGE Mohammadamin Kiani } } 
+ \\
+\vspace{5pt}
+{\color{RoyalBlue} { \Large 401110375 } }
+
+
+\vspace*{\fill}
+\begin{center}
+\begin{tabular}{ccc}
+    % \includegraphics[width=0.14\linewidth]{figs/sharif-logo.png} & 
+    % \includegraphics[width=0.14\linewidth]{figs/riml-logo.png} & 
+    % \includegraphics[width=0.14\linewidth]{figs/dlr-logo.png} \\
+\end{tabular}
+\end{center}
+
+
+\vspace*{-.25cm}
+
+{\color{YellowOrange} {
+\rule{10cm}{0.5pt} \\
+\vspace{2pt}
+\large Spring 2025}
+}}
+\vspace*{-1cm}
+
+\end{center}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+\thispagestyle{plain}
+{\fontfamily{lmss}\selectfont {\color{BrickRed} \textbf{\tableofcontents} }}
+
+{\fontfamily{lmss}\selectfont {\color{DarkBlue}
+
+\subsection*{Grading}
+
+The grading will be based on the following criteria, with a total of 100 points:
+
+\[
+\begin{array}{|l|l|}
+\hline
+\textbf{Section} & \textbf{Points} \\
+\hline
+\text{Positive Rewards} & 15 \\
+ \text{General Rewards} & 10 \\
+\text{Policy Turn} & 25 \\
+\hline
+\text{Bellman Operators} & 15 \\
+\text{Bellman Residuals} & 35 \\
+\hline
+\text{Bonus 1: Writing your report in Latex} & 5 \\
+\text{Bonus 2: Question 2.2.11} & 5 \\
+\hline
+\end{array}
+\]
+
+}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+\pagenumbering{arabic}
+
+
+{\fontfamily{lmss}\selectfont {\color{DarkBlue}
+
+\section{Iteration Family}
+Let \( M = (S, A, R, P, \gamma) \) be a finite MDP with \( |S| < \infty \), \( |A| < \infty \), bounded rewards \( |R(s,a)| \leq R_{\text{max}} \ \forall (s,a) \), and discount factor \( \gamma \in [0, 1) \).
+\subsection{Positive Rewards}
+Assume \( R(s, a) \geq 0 \) for all \( s, a \).
+\begin{enumerate}
+    \item  
+    Derive an upper bound for the optimal \( k \)-step value function \( V_k^* \).
+    
+    Definition of $V_k^*(s)$:
+    \[ V_k^*(s) = \max_{\pi} \mathbb{E}_{\pi} \left[ \sum_{t=0}^{k-1} \gamma^t R(s_t, a_t) | s_0 = s \right]. \]
+    Since $0 \le R(s,a) \le R_{\text{max}}$:
+    \[ V_k^*(s) \le \sum_{t=0}^{k-1} \gamma^t R_{\text{max}} = R_{\text{max}} \frac{1-\gamma^k}{1-\gamma}. \]
+
+    \item
+    Prove \( V_k^* \) is non-decreasing in \( k \).
+    Let $U_j$ be the VI sequence, $U_0(s)=0$.
+    \[ U_{j+1}(s) = \max_a \left( R(s,a) + \gamma \sum_{s'} P(s'|s,a) U_j(s') \right). \]
+    Base ($j=0$): $R(s,a) \ge 0 \implies U_1(s) = \max_a R(s,a) \ge 0 = U_0(s)$.
+    I.H.: $U_j \ge U_{j-1}$.
+    Using I.H., $\gamma \ge 0, P \ge 0$:
+    \[ R(s,a) + \gamma \sum_{s'} P(s'|s,a) U_j(s') \ge R(s,a) + \gamma \sum_{s'} P(s'|s,a) U_{j-1}(s'). \]
+    Taking $\max_a$: $U_{j+1}(s) \ge U_j(s)$. Thus $V_k^*$ (as $U_k$) is non-decreasing.
+
+    Giving a policy \( \pi \) such that:
+    \[ V_{k+1}^\pi \geq V_k^*. \]
+    
+    Let $U_k$ be the VI sequence. $U_k$ is non-decreasing and bounded ($R_{\text{max}}/(1-\gamma)$).
+    So $U_k \to U_{\text{lim}}$.
+    From $U_{k+1} = B U_k$, and $B$ being continuous:
+    \[ U_{\text{lim}} = \lim_{k \to \infty} (B U_k) = B (\lim_{k \to \infty} U_k) = B U_{\text{lim}}. \]
+    $U_{\text{lim}}$ satisfies the Bellman optimality equation.
+
+    \item  
+    By taking the limit in the Bellman equation, prove that the \( V^* \) is optimal.
+    
+    Let $V^*$ satisfy $V^* = B V^*$. For any policy $\pi$, $V^{\pi} = B^\pi V^\pi$.
+    \[ V^*(s) \ge R(s,\pi(s)) + \gamma \sum_{s'} P(s'|s,\pi(s)) V^*(s'). \]
+    Let $U(s) = V^*(s) - V^{\pi}(s)$.
+    \[ U(s) \ge \gamma \sum_{s'} P(s'|s,\pi(s)) U(s'). \]
+    If $U_{\text{min}} = \min_{s_0} U(s_0)$, then $U_{\text{min}} \ge \gamma U_{\text{min}} \implies (1-\gamma)U_{\text{min}} \ge 0$.
+    Since $1-\gamma > 0$, $U_{\text{min}} \ge 0$. So $V^*(s) \ge V^{\pi}(s)$. (This part could be proved by directly using part 2 too.)
+\end{enumerate}
+   \subsection{General Rewards}
+   
+    Remove the non-negativity constraint on \( R(s, a) \). Assume no terminating states exist.
+    Consider a new MDP $\hat{M}$ with $\hat{R}(s, a) = R(s, a) + r_0$.
+    
+    \begin{enumerate}[resume*]
+      
+        \item 
+        By deriving the optimal action and \( \hat{V}_k \) in terms of the original MDP’s values and $r_0$, show that Value Iteration still converges to the optimal value function \( V^* \) (and optimal policy) of the original MDP even if rewards are negative. Also compute the new value \( \hat{V}^* \).
+  
+        Let $V_k, \hat{V}_k$ be VI sequences for $M, \hat{M}$ ($V_0=\hat{V}_0=0$).
+        By induction: $\hat{V}_k(s) = V_k(s) + r_0 \sum_{i=0}^{k-1} \gamma^i$.
+        As $k \to \infty$:
+        \[ \hat{V}^*(s) = V^*(s) + \frac{r_0}{1-\gamma}. \]
+        Optimal action for $\hat{M}$ at iter $k+1$:
+        \[ \hat{\pi}_{k+1}(s) = \arg\max_a \left( R(s,a) + \gamma \sum_{s'} P(s'|s,a) V_k(s') + \text{const}_a \right) = \pi_{k+1}(s). \]
+        Policies are identical. VI converges for bounded $R$ as $B$ is a $\gamma$-contraction.
+
+        \item  
+    Why is it necessary to assume the absence of a terminating state? Try to explain with a counterexample.  
+    
+    With termination, $r_0$ sum is $r_0 \mathbb{E}_{\pi} [ (1-\gamma^T)/(1-\gamma) ]$, which depends on policy $\pi$ and state $s$ via $T$ (time to termination).
+    This state/policy-dependent offset $C_{\pi^*}(s)$ can alter $\arg\max_a$ for actions.
+    
+    Counterexample: $S=\{s_0, s_T\}$ ($s_T$ terminal), $A=\{a_1, a_2\}$, $\gamma=0.9$.
+    $M$: $R(s_0,a_1)=1, P(s_T|s_0,a_1)=1$; $R(s_0,a_2)=0, P(s_0|s_0,a_2)=1$. $V^*(s_0)=1, \pi^*(s_0)=a_1$.
+    $\hat{M}$ with $r_0=10$: $\hat{R}(s_0,a_1)=11, \hat{R}(s_0,a_2)=10$.
+    $\hat{V}^*(s_0) = \max\{11, 10+0.9 \hat{V}^*(s_0)\}$. Leads to $\hat{V}^*(s_0)=100, \hat{\pi}^*(s_0)=a_2$. Policy changed.
+\end{enumerate}
+
+\subsection{Policy Turn}
+\begin{enumerate}[resume*]
+\item Let \( \pi_k \) be the policy at iteration \( k \). Prove: $V^{\pi_{k+1}}(s) \geq V^{\pi_k}(s)$, strict unless $\pi_k$ is optimal.
+    
+    $\pi_{k+1}(s) = \arg\max_a Q^{\pi_k}(s,a)$.
+    So $Q^{\pi_k}(s, \pi_{k+1}(s)) \ge Q^{\pi_k}(s, \pi_k(s)) = V^{\pi_k}(s)$.
+    $V^{\pi_k}(s) \le R(s,\pi_{k+1}(s)) + \gamma \sum_{s'} P(s'|s,\pi_{k+1}(s)) V^{\pi_k}(s')$.
+    Let $U(s) = V^{\pi_{k+1}}(s) - V^{\pi_k}(s)$.
+    $U(s) \ge \gamma \sum_{s'} P(s'|s,\pi_{k+1}(s)) U(s')$. Thus $U(s) \ge 0$.
+    If $V^{\pi_k} = V^{\pi_{k+1}}$, then $V^{\pi_k}(s) = \max_a Q^{\pi_k}(s,a)$, so $\pi_k$ is optimal.
+    Else, for some $s$, $Q^{\pi_k}(s, \pi_{k+1}(s)) > V^{\pi_k}(s) \implies V^{\pi_{k+1}}(s) > V^{\pi_k}(s)$.
+
+\item Prove that Policy Iteration always converges to the optimal policy in a finite MDP.
+    
+    $\{V^{\pi_k}\}$ is non-decreasing. If $\pi_k$ not optimal, $V^{\pi_{k+1}}(s) > V^{\pi_k}(s)$ for some $s \implies \pi_{k+1} \ne \pi_k$.
+    Finitely many policies ($|A|^{|S|}$). Sequence of distinct policies is finite. PI must terminate.
+    Terminates when $\pi_{k+1} = \pi_k \implies V^{\pi_k}(s) = \max_a Q^{\pi_k}(s,a)$. This is Bellman Optimality Eq.
+
+\item Prove that VI and PI both converge to the same optimal value function \( V^* \), even if policies differ. How are policies still optimal?
+    
+    VI converges to $V_{\text{VI}}^* = BV_{\text{VI}}^*$. PI converges to $\pi_{\text{PI}}$ with $V^{\pi_{\text{PI}}} = B V^{\pi_{\text{PI}}}$.
+    Unique fixed point of $B \implies V_{\text{VI}}^* = V^{\pi_{\text{PI}}} = V^*$.
+    Optimal policies $\pi^*$ satisfy $\pi^*(s) \in \arg\max_a ( R(s,a) + \gamma \sum_{s'}P V^*(s') )$.
+    If $\arg\max$ is not unique, different optimal policies exist, all achieving $V^*$.
+
+\item Compare computational cost of one step of PI vs. one iteration of VI.
+    
+    VI iteration: $O(|A||S|^2)$.
+    PI step:
+    1.  PE: Solve $(I - \gamma P_{\pi_k})V^{\pi_k} = R_{\pi_k}$. Cost $O(|S|^3)$ (direct) or $N_{PE} \times O(|S|^2)$ (using iterative methods).
+    2.  PI: $O(|A||S|^2)$.
+    Total PI step: $O(|S|^3 + |A||S|^2)$ or $O(N_{PE}|S|^2 + |A||S|^2)$. PI step usually costlier.
+
+\item With $\gamma = 1$ (infinite horizon), analyze VI and PI.
+    
+    VI: $V_{k+1}(s) = \max_a (R(s,a) + \sum_{s'} P V_k(s'))$. $B$ not a contraction. $V_k$ may diverge since it is possible for the rewards to be infinity and hence B won't be a contraction mapping so the proofs don't work in this case and none of the algorithms gaurantee convergence. 
+\end{enumerate}
+
+}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+{\fontfamily{lmss}\selectfont {\color{DarkBlue}
+
+\section{Bellman or Bellwoman}
+\subsection{Bellman Operators}
+\[ (BV)(s) = \max_a \left[ r(s, a) + \gamma \sum_{s' \in S} p(s'|s, a)V(s') \right] \]
+\[ (B^{\pi}V)(s) = r(s, \pi(s)) + \gamma \sum_{s' \in S} p(s'|s, \pi(s))V(s') \]
+\begin{enumerate}[]
+    \item Show $\|B^{\pi}V - B^{\pi}V'\| \leq \gamma \|V - V'\|$.
+    
+    \begin{align*} |(B^{\pi}V)(s) - (B^{\pi}V')(s)| &= |\gamma \sum_{s'} p(s'|s,\pi(s))(V(s') - V'(s'))| \\ &\le \gamma \sum_{s'} p(s'|s,\pi(s))|V(s') - V'(s')| \\ &\le \gamma \|V - V'\|_\infty \sum_{s'} p(s'|s,\pi(s)) = \gamma \|V - V'\|_\infty. \end{align*}
+    Taking $\max_s$: $\|B^{\pi}V - B^{\pi}V'\|_\infty \le \gamma \|V - V'\|_\infty$.
+
+    \item Prove that the fixed point for $B^{\pi}$ is unique.
+    
+    Assume $V_1 = B^{\pi}V_1, V_2 = B^{\pi}V_2$.
+    \[ \|V_1 - V_2\|_\infty = \|B^{\pi}V_1 - B^{\pi}V_2\|_\infty \le \gamma \|V_1 - V_2\|_\infty. \]
+    \[ (1-\gamma)\|V_1 - V_2\|_\infty \le 0. \]
+    Since $1-\gamma > 0$, $\|V_1 - V_2\|_\infty = 0 \implies V_1 = V_2$.
+    
+    \item If $V(s) \leq V'(s)$ for all $s$, show $B^{\pi}V(s) \leq B^{\pi}V'(s)$ for all $s$.
+    
+    \[ (B^{\pi}V')(s) - (B^{\pi}V)(s) = \gamma \sum_{s'} p(s'|s,\pi(s))(V'(s') - V(s')). \]
+    Since $V'(s') - V(s') \ge 0$, $\gamma \ge 0$, $p \ge 0$, sum is $\ge 0$. So $B^{\pi}V \le B^{\pi}V'$.
+    
+\end{enumerate}
+
+\subsection{Bellman Residuals} 
+Greedy policy $\pi$ from $V$:
+\[ \pi(s) = \arg\max_a \left[ r(s, a) + \gamma \sum_{s' \in S} p(s'|s, a)V(s') \right] \]
+Bellman residual: $(BV - V)$, magnitude: $\|BV - V\|$.
+\begin{enumerate}[resume*]
+    \item For what $V$ does $\|BV - V\|$ equal 0? Why?
+    
+    $\|BV - V\|_\infty = 0 \iff BV = V$. This is Bellman Optimality Eq. Holds iff $V = V^*$ (unique fixed point of $B$).
+
+    \item Prove: $\|V - V^{\pi}\| \leq \frac{\|V - B^{\pi}V\|}{1 - \gamma}$ and $\|V - V^{\ast}\| \leq \frac{\|V - BV\|}{1 - \gamma}$.
+    
+    For $V^\pi$: $V^{\pi} = B^{\pi}V^{\pi}$.
+    \[ \|V - V^{\pi}\|_\infty \le \|V - B^{\pi}V\|_\infty + \|B^{\pi}V - B^{\pi}V^{\pi}\|_\infty \le \|V - B^{\pi}V\|_\infty + \gamma \|V - V^{\pi}\|_\infty. \]
+    \[ (1-\gamma)\|V - V^{\pi}\|_\infty \le \|V - B^{\pi}V\|_\infty \implies \text{result}. \]
+    For $V^*$: $V^{*} = BV^{*}$. Proof analogous.
+\end{enumerate}
+\begin{enumerate}[resume*]
+    \item Let $\pi$ be greedy from $V$, $\varepsilon = \|BV - V\|$. Prove $V^{\pi}(s) \geq V^{\ast}(s) - \frac{2\varepsilon}{1 - \gamma}$.
+   
+    $\|V^* - V^{\pi}\|_\infty \le \|V^* - V\|_\infty + \|V - V^{\pi}\|_\infty$.
+    $\|V^* - V\|_\infty \le \frac{\varepsilon}{1-\gamma}$.
+    $\pi$ greedy $\implies B^{\pi}V = BV$. So $\|V - V^{\pi}\|_\infty \le \frac{\|V - B^{\pi}V\|_\infty}{1-\gamma} = \frac{\varepsilon}{1-\gamma}$.
+    Thus $\|V^* - V^{\pi}\|_\infty \le \frac{\varepsilon}{1-\gamma} + \frac{\varepsilon}{1-\gamma} = \frac{2\varepsilon}{1-\gamma}$.
+    $V^*(s) - V^{\pi}(s) \le \|V^* - V^{\pi}\|_\infty \implies V^{\pi}(s) \ge V^*(s) - \frac{2\varepsilon}{1-\gamma}$.
+    
+    \item Example real-world use of a lower bound on $V^{\pi}(s)$.
+    
+    Robotics: If $V^*(s)$ is max success probability, $V^{\pi}(s) \ge V^*(s) - \delta$ ensures policy $\pi$ from approx. $V$ has success prob. at least $V^*(s)-\delta$. Useful for safety/performance guarantee, as having a lower bound can help us find a way to set a threshold and go in paths which are better than the threshold, and be sure that taking this path is not dangerous (such as in flying drones and objects which damage to them is very costly and maybe irreversible.)
+
+    \item If $\|BV' - V'\| = \varepsilon = \|BV - V\|$, does $V^{\pi}(s) = V^{\pi'}(s)$? \\
+    No. Bounds are $V^{\pi}(s) \ge V^*(s) - \frac{2\varepsilon}{1-\gamma}$ and $V^{\pi'}(s) \ge V^*(s) - \frac{2\varepsilon}{1-\gamma}$. These are inequalities, values can differ. As an example: \\
+    S = {s1,s2}, R(s1,a1) = 0 and P(s1|s1,a1) = 1. R(s1,a2) = 1 and P(s2|s1,a2) = 1. R(s2,a3) = 0 and P(s2|s2,a3) = 1. In this situation, compare followings:\\
+    V(s1) = 20 and V(s2) = 0. Thus $\|BV - V\| = 1$.\\
+    V(s1) = 0 and V(s2) = 1. Thus $\|BV - V\| = 1$.\\
+    But in the first one, $\pi(s1) = a1$ and in second $\pi'(s1) = a2$ so $V^{\pi}(s1) = 10$ and $V^{\pi'}(s1) = 0$.
+\end{enumerate}
+\begin{enumerate}[resume*]
+    \item If $V^{\ast} \leq V$, prove $V^{\pi}(s) \geq V^{\ast}(s) - \frac{\varepsilon}{1 - \gamma}$.
+   
+    $V^{\pi}(s) \le V^*(s)$. Given $V^*(s) \le V(s)$.
+    $V^*(s) - V^{\pi}(s) \le V(s) - V^{\pi}(s)$. Let $D(s) = V(s) - V^{\pi}(s)$.
+    $V(s) \le (BV)(s) + \varepsilon = (B^{\pi}V)(s) + \varepsilon$. (since $BV=B^\pi V$).
+    $D(s) \le (B^{\pi}V)(s) - (B^{\pi}V^{\pi})(s) + \varepsilon = \gamma \mathbb{E}_{s' \sim P(\cdot|s,\pi(s))} [D(s')] + \varepsilon$.
+    Implies $D(s) \le \frac{\varepsilon}{1-\gamma}$.
+    So $V^*(s) - V^{\pi}(s) \le \frac{\varepsilon}{1-\gamma} \implies V^{\pi}(s) \ge V^*(s) - \frac{\varepsilon}{1-\gamma}$.
+
+    \item Show if $BV \leq V$ then $V^{\ast} \leq V$.
+    
+    $BV \le V$. $B$ is monotone (part 3) $\implies B^2V \le BV \implies B^n V \le V$.
+    $\lim_{n \to \infty} B^n V = V^*$.
+    Since $B^n V(s) \le V(s)$ for all $n, s$, then $\lim_{n \to \infty} B^n V(s) \le V(s)$.
+    Thus $V^*(s) \le V(s)$.
+
+    \item (Bonus) Prove:
+    $V^{\pi}(s) \geq V^{\ast}(s) - \frac{2\gamma \varepsilon}{1 - \gamma}$.
+    If $V^{\ast} \leq V$: $V^{\pi}(s) \geq V^{\ast}(s) - \frac{\gamma \varepsilon}{1 - \gamma}$.
+   
+    1. $V^*(s) - V^{\pi}(s) = ((BV^*)(s) - (BV)(s)) + ((B^{\pi}V)(s) - (B^{\pi}V^{\pi})(s))$.
+    $|(BV^*)(s) - (BV)(s)| \le \gamma \|V^* - V\|_\infty \le \gamma \frac{\varepsilon}{1-\gamma}$.
+    $(B^{\pi}V)(s) - (B^{\pi}V^{\pi})(s) = \gamma \mathbb{E}_{s'}[V(s') - V^{\pi}(s')] \le \gamma \|V - V^{\pi}\|_\infty \le \gamma \frac{\varepsilon}{1-\gamma}$.
+    Summing these gives $V^*(s) - V^{\pi}(s) \le \frac{2\gamma\varepsilon}{1-\gamma}$.
+    
+    2. Given $V^* \le V$.
+    $(BV^*)(s) - (BV)(s) \le \max_a ( \gamma \mathbb{E}_{s'}[V^*(s') - V(s')|s,a] ) \le 0$.
+    So $V^*(s) - V^{\pi}(s) \le 0 + ((B^{\pi}V)(s) - (B^{\pi}V^{\pi})(s)) \le \gamma \frac{\varepsilon}{1-\gamma}$.
+\end{enumerate}
+
+\\
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+
+{\fontfamily{lmss}\selectfont {\color{DarkBlue}
+
+\begin{thebibliography}{9}
+
+\bibitem{CS234Ref}
+Based on CS 234: Reinforcement Learning, Stanford University.
+Spring 2024.
+\bibitem{FreepikRef}
+\href{https://www.freepik.com/free-vector/cute-artificial-intelligence-robot-isometric-icon_16717130.htm}{Cover image designed by freepik}
+
+\end{thebibliography}
+
+
+}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\end{document}
